@@ -16,7 +16,7 @@
 
 ## 技能与工具
 
-19 个技能：整合包（目标推导、盘点、崩溃取证、合并、分发、任务书、版本、发布、来源、骨架）、模组（开发、API、升级、发布）、通用（物品查询、jar 拆解、汉化、查版本、排错）。工具：`tools/modpack.py`（search / resolve / verify / target / scan / diff / pack）与 `tools/quests.py`（FTB 任务书尽力校验）。
+20 个技能：整合包（目标推导、盘点、崩溃取证、合并、分发、任务书、版本、发布、来源、骨架、服务端转换）、模组（开发、API、升级、发布）、通用（物品查询、jar 拆解、汉化、查版本、排错）。工具：`tools/modpack.py`（search / resolve / verify / target / scan / diff / pack）与 `tools/quests.py`（FTB 任务书尽力校验）。
 
 ## 上下文与更新
 

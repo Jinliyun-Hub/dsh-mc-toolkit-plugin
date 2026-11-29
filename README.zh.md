@@ -8,13 +8,13 @@
 
 | 预设 | 适合做什么 |
 |---|---|
-| 我的世界整合包（`mc-pack`） | 选 mod、查前置、盘点差异、推导版本、崩溃取证、多格式分发（mrpack / PCL / CurseForge）、备份回滚 |
+| 我的世界整合包（`mc-pack`） | 选 mod、查前置、盘点差异、推导版本、崩溃取证、多格式分发（mrpack / PCL / CurseForge）、备份回滚、可选服务端转换（需装 dsh-zh-server） |
 | 我的世界模组开发（`mc-mod-dev`） | 新建或修改 Forge、NeoForge、Fabric 模组，升级、汉化，发布 |
 
 ## 安装
 
 1. 打开 DSH 的「插件」页。
-2. 点「添加插件」，选择 `dsh-mc-toolkit-1.0.2.tgz`；或按 [docs/UPDATE.md](docs/UPDATE.md) 从 registry 安装，之后可一键更新。
+2. 点「添加插件」，选择下载到的 `dsh-mc-toolkit-<版本>.tgz`（例如 `dsh-mc-toolkit-1.0.3.tgz`）；或按 [docs/UPDATE.md](docs/UPDATE.md) 从 registry 安装，之后可一键更新。
 3. 安装完成后重启 DSH，或按页面提示刷新。
 
 安装会把包写入当前 profile 的 `node_modules`，由插件管理器维护 profile，不要手改 profile 的 `package.json` 或 `cordis.patch.yml`。安装过程会在 Host 进程执行插件行，DSH 可能要求 Full access 或批准。
@@ -59,6 +59,14 @@
 - 报告、日志、语言文件写进文件，别整份读进对话。
 - 需要时调低 reasoning effort / `maxTokens`；同一会话的稳定前缀还能命中 prompt cache，新开会话会重置。
 - 简单任务用新会话，往往比在长会话里继续更省。
+
+## 可选：服务端转换
+
+把整合包转成可运行服务端需要额外安装 **dsh-zh-server** 插件，它提供 `zh_analyze` / `zh_convert` 两个工具和一个面板。
+
+- 不装也能正常用本工具箱；`mc-pack` 里问“转服务端”时，技能会先提示安装，然后再走手动流程。
+- 装上后这两个工具在会话里直接可用，`mc-pack` 的 `mc-pack-server` 技能会告诉你参数怎么填。
+- 转换是可选能力，本包不声明对它的依赖，卸载后预设照常工作。
 
 ## 更新
 
