@@ -1,0 +1,33 @@
+{
+  "name": "dsh-mc-toolkit",
+  "version": "1.0.2",
+  "description": "为「我的世界整合包」与「我的世界模组开发」两个预设提供技能：选 mod、查依赖、盘点差异、切版本、出包，以及写模组、汉化与发布。",
+  "author": "运",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": { "patch": "./cordis.patch.yml" }
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.1 <0.3.0-0",
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "files": [
+    "cordis.patch.yml",
+    "skills",
+    "references",
+    "tools/modpack.py",
+    "tools/index_items.py",
+    "tools/quests.py",
+    "locale",
+    "docs",
+    "README.md",
+    "README.zh.md",
+    "LICENSE"
+  ]
+}

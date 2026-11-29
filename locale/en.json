@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Minecraft toolkit",
+    "description": "19 skills and 2 local tools for the Minecraft modpack and mod development presets: mod selection, dependencies, pack diffs, version derivation from launcher metadata, crash forensics, pack merging, multi-format distribution (.mrpack / PCL / CurseForge), FTB quests, configuration tuning, version changes, releases, mod authoring and upgrades, localization, and publishing.",
+    "detail": "docs/DETAIL.md"
+  }
+}
