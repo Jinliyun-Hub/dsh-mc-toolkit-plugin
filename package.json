@@ -1,6 +1,6 @@
 {
   "name": "dsh-mc-toolkit",
-  "version": "1.0.3",
+  "version": "1.0.5",
   "description": "为「我的世界整合包」与「我的世界模组开发」两个预设提供技能：选 mod、查依赖、盘点差异、切版本、出包，以及写模组、汉化与发布。",
   "author": "运",
   "license": "MIT",
