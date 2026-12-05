@@ -771,7 +771,7 @@ def mods_directory(pack_path: Path, override: str | None) -> Path:
     raise CliError(f"找不到 mods 目录：{pack_path}（用 --mods 指定）")
 
 
-def scan_pack(pack_path: Path, override: str | None = None) -> dict:
+def scan_pack(pack_path: Path, override: str | None = None, hashes: bool = False) -> dict:
     directory = mods_directory(pack_path, override)
     records: list[dict] = []
     problems: list[str] = []
@@ -781,6 +781,9 @@ def scan_pack(pack_path: Path, override: str | None = None) -> dict:
         if metadata is None:
             invalid.append(jar.name)
             continue
+        if hashes:
+            metadata["sha1"] = file_hash(jar, "sha1")
+            metadata["size"] = jar.stat().st_size
         records.append(metadata)
     disabled = directory / "_disabled"
     records.sort(key=lambda item: (str(item.get("modId")), str(item.get("version"))))
@@ -809,6 +812,7 @@ def scan_pack(pack_path: Path, override: str | None = None) -> dict:
         "problems": problems,
         "invalid": invalid,
         "disabled_jars": len(list(disabled.glob("*.jar"))) if disabled.is_dir() else 0,
+        "hashed": hashes,
     }
 
 
@@ -816,7 +820,7 @@ def write_mods_csv(result: dict, out_path: Path) -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with out_path.open("w", encoding="utf-8-sig", newline="") as handle:
         writer = csv.writer(handle)
-        writer.writerow(["modId", "version", "jar", "side", "depends", "nested"])
+        writer.writerow(["modId", "version", "jar", "side", "depends", "nested", "sha1", "size_bytes"])
         for record in result["mods"]:
             depends = "; ".join(
                 f"{dep.get('modId')}{'!' if dep.get('mandatory') else '?'}"
@@ -830,6 +834,8 @@ def write_mods_csv(result: dict, out_path: Path) -> None:
                 record.get("side", "both"),
                 depends,
                 ",".join(record.get("nested") or []),
+                record.get("sha1", ""),
+                record.get("size", ""),
             ])
 
 
@@ -837,7 +843,7 @@ def cmd_scan(args: argparse.Namespace) -> int:
     pack_path = Path(args.pack)
     if not pack_path.exists():
         raise CliError(f"路径不存在：{pack_path}")
-    result = scan_pack(pack_path, args.mods)
+    result = scan_pack(pack_path, args.mods, getattr(args, "hashes", False))
     out = Path(args.out) if args.out else pack_path / "work-scan" / "mods.csv"
     write_mods_csv(result, out)
     if args.json:
@@ -846,6 +852,8 @@ def cmd_scan(args: argparse.Namespace) -> int:
     print(f"mods 目录：{result['mods_dir']}")
     print(f"jar 数：{result['jars']}  mod 数：{len(result['mods'])}  禁用区：{result['disabled_jars']}")
     print(f"已写出：{out}")
+    if result["hashed"]:
+        print("已计算 sha1 与字节数（--hashes）")
     if result["problems"]:
         print(f"问题 {len(result['problems'])} 条：")
         for line in result["problems"][:10]:
@@ -858,8 +866,9 @@ def cmd_scan(args: argparse.Namespace) -> int:
 
 
 def cmd_diff(args: argparse.Namespace) -> int:
-    left = scan_pack(Path(args.a), args.mods_a)
-    right = scan_pack(Path(args.b), args.mods_b)
+    hashes = getattr(args, "hashes", False)
+    left = scan_pack(Path(args.a), args.mods_a, hashes)
+    right = scan_pack(Path(args.b), args.mods_b, hashes)
     left_by_id = {str(item.get("modId")): item for item in left["mods"]}
     right_by_id = {str(item.get("modId")): item for item in right["mods"]}
     only_left = sorted(set(left_by_id) - set(right_by_id))
@@ -869,6 +878,23 @@ def cmd_diff(args: argparse.Namespace) -> int:
         if str(left_by_id[mod_id].get("version")) != str(right_by_id[mod_id].get("version"))
     )
     common = sorted(set(left_by_id) & set(right_by_id))
+    left_by_jar = {str(item.get("jar")): item for item in left["mods"]}
+    right_by_jar = {str(item.get("jar")): item for item in right["mods"]}
+    same_name_changed = sorted(
+        name for name in set(left_by_jar) & set(right_by_jar)
+        if hashes
+        and left_by_jar[name].get("sha1")
+        and right_by_jar[name].get("sha1")
+        and left_by_jar[name]["sha1"] != right_by_jar[name]["sha1"]
+    )
+    same_version_changed = sorted(
+        mod_id for mod_id in common
+        if hashes
+        and str(left_by_id[mod_id].get("version")) == str(right_by_id[mod_id].get("version"))
+        and left_by_id[mod_id].get("sha1")
+        and right_by_id[mod_id].get("sha1")
+        and left_by_id[mod_id]["sha1"] != right_by_id[mod_id]["sha1"]
+    )
     stamp = datetime.now(timezone.utc).astimezone().strftime("%Y%m%d-%H%M%S")
     out = Path(args.out) if args.out else Path(args.a) / "work-scan" / f"diff-{stamp}.md"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -879,6 +905,8 @@ def cmd_diff(args: argparse.Namespace) -> int:
         f"- 仅 A：{len(only_left)}",
         f"- 仅 B：{len(only_right)}",
         f"- 版本不同：{len(changed)}",
+        f"- 同名 jar 内容不同：{len(same_name_changed)}",
+        f"- 同 modId 同版本但内容不同：{len(same_version_changed)}",
         "",
         "## 版本不同",
         "",
@@ -887,6 +915,10 @@ def cmd_diff(args: argparse.Namespace) -> int:
     ]
     for mod_id in changed:
         lines.append(f"| {mod_id} | {left_by_id[mod_id].get('version')} | {right_by_id[mod_id].get('version')} |")
+    lines += ["", "## 同名 jar 内容不同", ""]
+    lines += [f"- {name}" for name in same_name_changed] or ["- （无，或未用 --hashes）"]
+    lines += ["", "## 同 modId 同版本但内容不同", ""]
+    lines += [f"- {mod_id}" for mod_id in same_version_changed] or ["- （无，或未用 --hashes）"]
     lines += ["", "## 仅 A", ""]
     lines += [f"- {mod_id}" for mod_id in only_left] or ["- （无）"]
     lines += ["", "## 仅 B", ""]
@@ -896,10 +928,14 @@ def cmd_diff(args: argparse.Namespace) -> int:
         print(json.dumps({
             "common": len(common), "only_a": only_left, "only_b": only_right,
             "changed": {mod_id: [left_by_id[mod_id].get("version"), right_by_id[mod_id].get("version")] for mod_id in changed},
+            "same_name_changed": same_name_changed,
+            "same_version_changed": same_version_changed,
             "out": str(out),
         }, ensure_ascii=False, indent=2))
         return 0
     print(f"公共 {len(common)}  仅 A {len(only_left)}  仅 B {len(only_right)}  版本不同 {len(changed)}")
+    if hashes:
+        print(f"同名不同内容 {len(same_name_changed)}  同版本不同内容 {len(same_version_changed)}")
     for mod_id in changed[:20]:
         print(f"~ {mod_id}: {left_by_id[mod_id].get('version')} → {right_by_id[mod_id].get('version')}")
     for mod_id in only_left[:20]:
@@ -1077,6 +1113,7 @@ def build_parser() -> argparse.ArgumentParser:
     scan.add_argument("pack", help="实例或整合包目录（含 mods/）。")
     scan.add_argument("--mods", help="直接指定 mods 目录。")
     scan.add_argument("--out", help="CSV 输出路径，默认 <pack>/work-scan/mods.csv。")
+    scan.add_argument("--hashes", action="store_true", help="额外计算每个 jar 的 sha1 与字节数。")
     add_json_flag(scan)
     scan.set_defaults(func=cmd_scan)
 
@@ -1086,6 +1123,7 @@ def build_parser() -> argparse.ArgumentParser:
     diff.add_argument("--mods-a", help="A 的 mods 目录。")
     diff.add_argument("--mods-b", help="B 的 mods 目录。")
     diff.add_argument("--out", help="差异报告（Markdown）输出路径。")
+    diff.add_argument("--hashes", action="store_true", help="同名 jar 比对 sha1，报告内容差异。")
     add_json_flag(diff)
     diff.set_defaults(func=cmd_diff)
 
