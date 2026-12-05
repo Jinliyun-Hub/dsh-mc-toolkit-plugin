@@ -16,12 +16,20 @@ description: 当要盘点单个整合包或对比多个整合包的 mod 差异�
 ## 步骤
 
 1. 逐包解析清单：MC 版本、加载器、构建号、mod 文件列表。多包对比每包一个子代理或新会话，父会话只收摘要；预设没有 subagent 就直接让用户开新会话。
-2. 按 modId 归一化，不看文件名：用脚本批量拆 jar 读 `mods.toml` / `fabric.mod.json`，取 modId、版本、side、依赖。
+2. 按 modId 归一化，不看文件名：`python tools/modpack.py scan <包> [--hashes]` 拆 jar 读 `mods.toml` / `fabric.mod.json`，取 modId、版本、side、依赖；要核对字节差异就加 `--hashes`。
 3. 分类：本体（被依赖的主 mod）、附属、公共 mod、各包独有、modId 版本冲突、加载器/MC 版本不一致。
 4. 附属识别顺序：jar 元数据依赖 → 名称启发式 → MC 百科附属页 / CurseForge related → 都没有就标“疑似附属，未确认”。
 5. 非 mod 差异只做摘要：`config/`、`kubejs/`、`datapacks/`、`resourcepacks/` 的文件数、变更文件、关键键差异。
 6. 完整报告写文件：`work-scan/audit-<时间>.md` 或用户指定目录，含每包概览、公共/独有矩阵、版本冲突、附属证据、配置差异、建议（保留/删除/合并）。
 7. 用户明确说“合并这几个包”时，才写 `references/merge-playbook.md`（同版本前提、并集去重、依赖闭包、配置冲突、出包验收）；否则不写。
+
+## 三类哈希对照
+
+1. **同名 jar 不同字节**：两个包都跑 `scan --hashes`，同名 jar 的 sha1 不一致就是被替换或重打包过，列 jar 名与两侧 sha1 前 8 位。
+2. **index 与 overrides 不一致**：`python tools/modpack.py verify <modrinth.index.json|.mrpack> --root <实例>`，声明哈希对不上就是文件被改过。
+3. **扩展包 vs 主体包**：`python tools/modpack.py diff A B --hashes`，看「同名 jar 内容不同」「同 modId 同版本但内容不同」两段，标出扩展覆盖了哪些主体 mod。
+
+报告里这三类各占一节，写清 jar 名、两侧哈希与结论；不要只写“有差异”。
 
 ## 对话里只回摘要
 

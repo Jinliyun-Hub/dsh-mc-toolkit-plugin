@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Minecraft toolkit",
-    "description": "20 skills and 2 local tools for the Minecraft modpack and mod development presets: mod selection, dependencies, pack diffs, version derivation from launcher metadata, crash forensics, pack merging, multi-format distribution (.mrpack / PCL / CurseForge), FTB quests, configuration tuning, version changes, releases, mod authoring and upgrades, localization, publishing, and optional server conversion when the dsh-zh-server plugin (zh_analyze / zh_convert) is installed.",
+    "description": "21 skills and 2 local tools for the Minecraft modpack and mod development presets: mod selection, dependencies, pack diffs, version derivation from launcher metadata, crash forensics, pack merging, multi-format distribution (.mrpack / PCL / CurseForge), FTB quests, configuration tuning, version changes, releases, mod authoring and upgrades, localization, publishing, third-party mod patching (mixin), jar forensics, and optional server conversion when the dsh-zh-server plugin (zh_analyze / zh_convert) is installed.",
     "detail": "docs/DETAIL.md"
   }
 }

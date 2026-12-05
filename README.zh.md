@@ -8,13 +8,13 @@
 
 | 预设 | 适合做什么 |
 |---|---|
-| 我的世界整合包（`mc-pack`） | 选 mod、查前置、盘点差异、推导版本、崩溃取证、多格式分发（mrpack / PCL / CurseForge）、备份回滚、可选服务端转换（需装 dsh-zh-server） |
-| 我的世界模组开发（`mc-mod-dev`） | 新建或修改 Forge、NeoForge、Fabric 模组，升级、汉化，发布 |
+| 我的世界整合包（`mc-pack`） | 选 mod、查前置、盘点差异、推导版本、崩溃取证、多格式分发（mrpack / PCL / CurseForge）、备份回滚、jar 补丁（mixin，mc-mod-patch）、可选服务端转换（需装 dsh-zh-server） |
+| 我的世界模组开发（`mc-mod-dev`） | 新建或修改 Forge、NeoForge、Fabric 模组，改现成 jar / mixin 补丁，升级、汉化，发布 |
 
 ## 安装
 
 1. 打开 DSH 的「插件」页。
-2. 点「添加插件」，选择下载到的 `dsh-mc-toolkit-<版本>.tgz`（例如 `dsh-mc-toolkit-1.0.3.tgz`）；或按 [docs/UPDATE.md](docs/UPDATE.md) 从 registry 安装，之后可一键更新。
+2. 点「添加插件」，选择下载到的 `dsh-mc-toolkit-<版本>.tgz`（例如 `dsh-mc-toolkit-1.0.6.tgz`）；或按 [docs/UPDATE.md](docs/UPDATE.md) 从 registry 安装，之后可一键更新。
 3. 安装完成后重启 DSH，或按页面提示刷新。
 
 安装会把包写入当前 profile 的 `node_modules`，由插件管理器维护 profile，不要手改 profile 的 `package.json` 或 `cordis.patch.yml`。安装过程会在 Host 进程执行插件行，DSH 可能要求 Full access 或批准。
@@ -29,12 +29,14 @@
 - 对比：「对比 A、B 两个整合包，按 modId 列出公共、独有、附属和版本冲突。」
 - 物品：「XX 物品怎么获得？」会先查 MC 百科，查不到会明确说没找到。
 - 改版本：「把整合包升级到 1.21.1 NeoForge」才会走版本切换；不说就不动 `target.json`。
+- 打补丁：「用 mc-mod-patch 改这个 jar，先备份原 jar，改完给我 patched jar 和 PATCH.md，不要跑 Linux 测试。」
 
 ## 需要什么
 
 - DSH `>=0.2.2-rc.1 <0.3.0-0`，Node `^22.19.0 || >=24.0.0`。
 - 网络能访问 Modrinth；CurseForge 需要环境变量 `CURSEFORGE_API_KEY`（没有就只能手动安装）。
 - 整合包出包需要磁盘 ≥ 2GB；模组开发需要 JDK 17（1.21+ 可能要 21）与 ≥ 5GB 磁盘。
+- 改现成 jar 需要 JDK（与目标 MC 匹配）与 7-Zip；只读元数据不需要 JDK。
 - 7-Zip 可选，默认路径 `F:\anzhuangbao\zip\7-Zip\7z.exe`，也可用 PATH 里的 `7z`。
 - 长对比会话很吃上下文：两个预设已自带 compaction；单个会话压力超过约 60% 请 `/compact`，超过约 75% 或报 `CONTEXT_WINDOW_EXCEEDED` 请新开会话。
 

@@ -125,3 +125,40 @@ crash-reports/
 
 用 `original/example.jar` 覆盖 `mods/example.jar`。
 ```
+
+## 10. 新增 mixin 的配置
+
+```json
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.example.patch.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": ["TargetMixin"],
+  "client": [],
+  "server": []
+}
+```
+
+- `package` 必须与实际源码包名一致，否则静默不注入。
+- 有构建环境时由注解处理器生成 `refmap`；手工 `javac` 没有 refmap，老版本 Forge 上宁可直接改 class。
+- 服务端行为放 `server`，客户端放 `client`，混放会导致另一端 `ClassNotFoundException`。
+- `shadowJar` / 重打包时要把 mixins 配置与 refmap 一起打进去，别被排除规则漏掉。
+
+## 11. 常见失败对照
+
+| 现象 | 原因 |
+|---|---|
+| `Mixin apply failed` / `InjectionError` | 目标方法签名或版本不符，先 `javap` 确认 |
+| 注入不报错但无效 | `refmap` 缺失、mixins 配置没注册、`package` 与源码包名不一致 |
+| `ClassNotFoundException` | 补丁放错端（client / server） |
+| 两个 mod 同时崩 | `@ModifyConstant` 冲突，改 `@Redirect` 或配置开关 |
+| 签名校验失败 | 改过带签名的 jar，签名失效；交付时说明，不要偷偷重签 |
+
+## 12. 分发边界
+
+| 情况 | 做法 |
+|---|---|
+| 许可允许修改并再分发 | 随包放 patched jar，changelog 注明来源与改动 |
+| 许可不允许 | 只随包放补丁源码 + 说明，让用户本地应用；或做成不含原 jar 的独立兼容 mod |
+| 不确定 | 问用户，不默认分发 |

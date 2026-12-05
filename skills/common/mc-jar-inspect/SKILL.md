@@ -23,6 +23,9 @@ description: 当需要查看某个 mod jar 的元数据、依赖、mixin 或语�
 4. 看清单文件与 mixin 配置，确认兼容级别；遇到 jar-in-jar 先列清单，别急着展开。
 5. 语言文件在 `assets/<modid>/lang/`，先看英文，再看中文；键名就是汉化对象。
 6. 输出小表：modId、版本、加载器、硬依赖、可选依赖、许可证、语言文件；给出下一步建议。
+7. 反汇编取证（只读）：`javap -p -c -classpath <jar> <类名>` 看方法调用与常量；只截命中行，不贴整段字节码。
+8. 数据文件：`data/<ns>/` 下的 recipe、tags、loot_table、item 与 `assets/<ns>/lang` 是数据包/汉化的第一现场；先列清单，按需解单个文件。
+9. mixin 配置：`*.mixins.json` 的 `package` / `mixins` / `client` / `server` / `refmap` 决定注入是否生效，`refmap` 缺失是最常见的静默失败。
 
 ## 踩坑
 
@@ -31,3 +34,5 @@ description: 当需要查看某个 mod jar 的元数据、依赖、mixin 或语�
 - 各加载器的版本范围写法不同，别自己简化。
 - 嵌套 jar 可能带依赖，先确认外层是否已合并。
 - 路径含中文或空格时加引号；不要覆盖用户目录。
+- 别把整包解到磁盘再全局 grep：先列清单，只解需要的几个条目。
+- `javap` 输出很长，先按类名/方法名过滤再截行。
