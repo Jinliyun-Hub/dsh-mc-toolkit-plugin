@@ -26,7 +26,7 @@ description: 当要新建或修改 Forge/Fabric/NeoForge 模组工程时使用�
 1. 读 `target.json` 确认 MC、加载器、构建号；没有就问。
 2. 新工程用对应 MDK/模板，改 `mod_id`、`version`、`license`；改现有工程先读 `build.gradle` 对齐依赖。
 3. Forge 用 `@Mod` + `DeferredRegister`，Fabric 用 `ModInitializer` + `Registry.register`，NeoForge 用 `net.neoforged`；资源放 `assets/<modid>/`，数据放 `data/<modid>/`。
-4. `.\gradlew.bat build` 后跑 `runClient`/`runServer`，检查注册、mixin、资源错误。
+4. 构建交给 `mc-mod-build`（冷启动预期、进度判据、产物挑选）；构建后跑 `runClient`/`runServer`，检查注册、mixin、资源错误。
 5. 输出改动文件、产物路径、测试结果。
 
 ## 踩坑

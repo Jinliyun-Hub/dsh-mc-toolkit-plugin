@@ -16,7 +16,7 @@
 
 ## 技能与工具
 
-21 个技能：整合包（目标推导、盘点、崩溃取证、合并、分发、任务书、版本、发布、来源、骨架、服务端转换）、模组（开发、API、升级、发布）、通用（物品查询、jar 拆解与补丁、汉化、查版本、排错）。工具：`tools/modpack.py`（search / resolve / verify / target / scan / diff / pack）与 `tools/quests.py`（FTB 任务书尽力校验）。
+22 个技能：整合包（目标推导、盘点、崩溃取证、合并、分发、任务书、版本、发布、来源、骨架、服务端转换）、模组（开发、构建、API、升级、发布）、通用（物品查询、jar 拆解与补丁、汉化、查版本、排错）。工具：`tools/modpack.py`（search / resolve / verify / target / scan / diff / pack）与 `tools/quests.py`（FTB 任务书尽力校验）。
 
 ## 上下文与更新
 
@@ -24,4 +24,4 @@
 
 ## 版本要求
 
-DSH `>=0.2.2-rc.1 <0.3.0-0`，Node `^22.19.0 || >=24.0.0`。整合包需要联网访问 Modrinth；CurseForge 需要 `CURSEFORGE_API_KEY`。模组开发另需 JDK 17（1.21+ 可能需要 21）。
+DSH `>=0.2.2-rc.1 <0.4.0-0`，Node `^22.19.0 || >=24.0.0`。整合包需要联网访问 Modrinth；CurseForge 需要 `CURSEFORGE_API_KEY`。模组开发另需 JDK 17（1.21+ 可能需要 21）。

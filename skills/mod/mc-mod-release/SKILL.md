@@ -8,7 +8,7 @@ description: 当要给模组定版本号、写 changelog 并发布时使用。�
 ## 出包前
 
 - `target.json` 存在；MC/加载器/构建号明确。
-- `.\gradlew.bat build` 成功，客户端/服务端冒烟通过。
+- 按 `mc-mod-build` 做一次 `clean build` 并挑出主产物，客户端/服务端冒烟通过。
 - 版本号、changelog、许可证已准备；第三方资源有授权。
 
 ## 步骤
